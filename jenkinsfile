@@ -1,0 +1,27 @@
+pipeline{
+    agent any
+    environment
+    {
+        IMAGE_NAME="pragnaaa/pragna"
+    }
+    stages{
+        stage('Build Docker Image')
+        {
+            steps{
+                sh'docker build -t $IMAGE_NAME'
+            }
+        }
+        stage("Login to DockerHub"){
+            steps{
+                withCredentials([usernamePassword(credentialsId:'dockerhub',usernameVariable:'USER',passwordVarible:'PASS')]){
+                    sh'echo$PASS|docker login -u $USER --password-stdin'
+                } 
+            }
+        }
+        stage('Push Image to DockerHub'){
+            stpes{
+                sh'docker push $IMAGE_NAME'
+            }
+        }
+    }
+}
